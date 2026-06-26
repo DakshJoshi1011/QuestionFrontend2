@@ -14,43 +14,25 @@ from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
+DB_NAME = os.environ.get("DB_NAME", "hawc_manual_extraction")
+DB_HOST = os.environ.get("DB_HOST", "localhost")
+DB_USER = os.environ.get("DB_USER", "postgres")
+DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
+DB_PORT = os.environ.get("DB_PORT", "5432")
+
 app = Flask(__name__)
 
 # Helper to build database connection matching exact user request parameters
 def get_db_connection():
     return psycopg2.connect(
-        dbname="hawc_local_test",
-        user="dakshjoshi",
-        host="localhost",
-        port="5432"
+        host=DB_HOST,
+        dbname=DB_NAME,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        port=DB_PORT,
     )
 
-def create_database_if_not_exists():
-    try:
-        # Connect to default postgres database to check and create hawc_local_test and hawc_manual_extraction
-        conn = psycopg2.connect(dbname="postgres", user="dakshjoshi", host="localhost", port="5432")
-        conn.autocommit = True
-        cur = conn.cursor()
-        
-        cur.execute("SELECT 1 FROM pg_catalog.pg_database WHERE datname = 'hawc_local_test'")
-        exists = cur.fetchone()
-        if not exists:
-            cur.execute("CREATE DATABASE hawc_local_test")
-            print("Database 'hawc_local_test' created successfully.")
-            
-        cur.execute("SELECT 1 FROM pg_catalog.pg_database WHERE datname = 'hawc_manual_extraction'")
-        exists_me = cur.fetchone()
-        if not exists_me:
-            cur.execute("CREATE DATABASE hawc_manual_extraction")
-            print("Database 'hawc_manual_extraction' created successfully.")
-            
-        cur.close()
-        conn.close()
-    except Exception as e:
-        print("Database creation check skipped or failed:", e)
-
 def init_db():
-    create_database_if_not_exists()
     try:
         conn = get_db_connection()
         cur = conn.cursor()
@@ -83,14 +65,15 @@ def init_db():
         conn.close()
         print("Database initialized successfully with generated_questions table.")
     except Exception as e:
-        print("Failed to initialize database tables for hawc_local_test:", e)
+        print("Failed to initialize generated questions database tables:", e)
 
     try:
         conn = psycopg2.connect(
-            dbname="hawc_manual_extraction",
-            user="dakshjoshi",
-            host="localhost",
-            port="5432"
+            host=DB_HOST,
+            dbname=DB_NAME,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            port=DB_PORT,
         )
         cur = conn.cursor()
         cur.execute("""
@@ -143,7 +126,7 @@ def init_db():
         conn.close()
         print("Database initialized successfully with manual_extraction_questions table and columns.")
     except Exception as e:
-        print("Failed to initialize database tables for hawc_manual_extraction:", e)
+        print("Failed to initialize manual extraction database tables:", e)
 
 def _build_cors_preflight_response():
     response = make_response()
@@ -357,10 +340,11 @@ def save_manual_extraction_question():
         stream_selection_multi_str = json.dumps(stream_selection_multi_json) if stream_selection_multi_json is not None else None
         
         conn = psycopg2.connect(
-            dbname="hawc_manual_extraction",
-            user="dakshjoshi",
-            host="localhost",
-            port="5432"
+            host=DB_HOST,
+            dbname=DB_NAME,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            port=DB_PORT,
         )
         cur = conn.cursor()
         cur.execute("""
@@ -416,10 +400,11 @@ def list_manual_extraction_records():
         offset = int(request.args.get('offset', 0))
         
         conn = psycopg2.connect(
-            dbname="hawc_manual_extraction",
-            user="dakshjoshi",
-            host="localhost",
-            port="5432"
+            host=DB_HOST,
+            dbname=DB_NAME,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            port=DB_PORT,
         )
         cur = conn.cursor(cursor_factory=RealDictCursor)
         
@@ -592,10 +577,11 @@ def update_manual_extraction_question(record_id):
         stream_selection_multi_str = json.dumps(stream_selection_multi_json) if stream_selection_multi_json is not None else None
         
         conn = psycopg2.connect(
-            dbname="hawc_manual_extraction",
-            user="dakshjoshi",
-            host="localhost",
-            port="5432"
+            host=DB_HOST,
+            dbname=DB_NAME,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            port=DB_PORT,
         )
         cur = conn.cursor()
         cur.execute("""
@@ -639,10 +625,11 @@ def delete_manual_extraction_question(record_id):
         
     try:
         conn = psycopg2.connect(
-            dbname="hawc_manual_extraction",
-            user="dakshjoshi",
-            host="localhost",
-            port="5432"
+            host=DB_HOST,
+            dbname=DB_NAME,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            port=DB_PORT,
         )
         cur = conn.cursor()
         cur.execute("DELETE FROM manual_extraction_questions WHERE id = %s;", (record_id,))
